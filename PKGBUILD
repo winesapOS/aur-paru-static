@@ -32,8 +32,6 @@ pkgrel=8
 pkgdesc='Feature packed AUR helper'
 url='https://github.com/Morganamilo/paru'
 source=(git+https://github.com/Morganamilo/paru.git?commit=$_commit
-        # Pacman Static
-        git+https://aur.archlinux.org/pacman-static.git
         # Static Library
         https://curl.haxx.se/download/curl-${_curl_ver}.tar.gz
         https://ftp.gnu.org/gnu/libunistring/libunistring-${_unistring_ver}.tar.gz
@@ -59,17 +57,15 @@ source=(git+https://github.com/Morganamilo/paru.git?commit=$_commit
         # regenerates that patch whenever the branch is pushed to, which changes its
         # checksum and breaks the build.
         1500.patch
-        rust_2024_edition.patch
 )
 arch=('i686' 'pentium4' 'x86_64' 'arm' 'armv7h' 'armv6h' 'aarch64' 'riscv64')
 license=('GPL-3.0-or-later')
-makedepends=('rustup' 'musl' 'meson' 'kernel-headers-musl' 'lld' 'binutils' 'git' 'cmake' 'publicsuffix-list' 'gtk-doc' 'libxslt')
+makedepends=('rustup' 'musl' 'meson' 'kernel-headers-musl' 'lld' 'binutils' 'git' 'cmake' 'publicsuffix-list' 'gtk-doc' 'libxslt' 'pacman-static')
 depends=()
 #conflicts=('paru')
 #replaces=('paru')
 optdepends=('bat: colored pkgbuild printing' 'devtools: build in chroot and downloading pkgbuilds')
 sha256sums=('SKIP'
-            'SKIP'
             'd9b327997999045a24cda50f3983e69e51c516bd8be6ef9842fc7f99135e33bb'
             'e82664b170064e62331962126b259d452d53b227bb4a93ab20040d846fec01d8'
             '5f2bdbad629707aa7d85c623f994aa8a1d2dec55a73de5205bac0bf6058a2f7c'
@@ -83,8 +79,7 @@ sha256sums=('SKIP'
             '9f82eaa7002673291629077b80ee005cadfcd49854907a22007fed70b0ef596e'
             '2812e9c06583fa24c8dc46bdb5291310a69196352ceaca8fbe98106ff36ae7d8'
             'b7f983566a9b268b06796068c3147ff2fed3f71c106a5fe0b314e060ce9b9c70'
-            '61936da5e20bdae2578c739c53d836cfd733cac1879ce1fa1feaba01fcf75a9d'
-            'ed3a5cdc846a069ac703dfa33c03345080530cc8632e8d3f583a533a3f1e468f')
+            '61936da5e20bdae2578c739c53d836cfd733cac1879ce1fa1feaba01fcf75a9d')
 #options=('lto')
 
 # Use musl toolchain
@@ -151,6 +146,11 @@ checkver() {
 prepare() {
   cd "$srcdir/$_pkgname"
 
+  # Ensure we are on the correct commit (cached repos may drift to HEAD).
+  if [ "$(git rev-parse HEAD)" != "$_commit" ]; then
+    git fetch origin $_commit && git reset --hard FETCH_HEAD
+  fi
+
   # 環境変数 (pkg-configが./tmpを検索)
   TMPDIR=${srcdir}/tmp
   # 一時ディレクトリ作成
@@ -161,13 +161,14 @@ prepare() {
   : "${TARGET:=$(rustc -vV | sed -n 's/^host: //p')}"
   echo $TARGET
   rustup target add $TARGET
-  #sed -i "s/version = \"2.1.0\"/version = \"2.2.0\"/" Cargo.toml 
-  #sed -i "s/edition = \"2021\"/edition = \"2024\"/" Cargo.toml 
+ 
+  # Apply 1500.patch for edition migration (2021→2024), unsafe block fixes, and raur update
   patch -p1 -i ${srcdir}/1500.patch
-  patch -p1 -i ${srcdir}/rust_2024_edition.patch
+  # Bump version and add aur-depends git dependency (avoids rust_2024_edition.patch conflicts)
+  sed -i 's/^version = "2.1.0"/version = "2.2.0"/' Cargo.toml
+  printf '%s\n' 'aur-depends = { git = "https://github.com/Morganamilo/aur-depends.git", rev = "7e7a79ebc4696b6678c410f5a0a7ecb48aa8830b" }' >> Cargo.toml
   cargo update
-  #cargo update paru
-  cargo fetch --locked --target $TARGET
+  cargo fetch --target $TARGET
 
   #depends library
   #attr patch
@@ -258,24 +259,6 @@ build_lib() {
 }
 
 build () {
-  cd $srcdir/pacman-static
-  # If pacman-static($_ver_pacman_static) is not installed, build and install it.(Because it requires libalpm.a.)
-  # Build and install pacman-static if the version is not greater than or not equal to $_ver_pacman_static or if the package cannot read symbols in the static link library(libalpm.a).
-  if ! checkver $(LC_ALL=C pacman -Qi pacman-static|grep Version|grep -Eo "[0-9]+\.[0-9]+\.[0-9]+\.r[0-9]+.*$") $_ver_pacman_static || [[ ! $(LC_ALL=C objdump --syms /usr/lib/pacman/lib/libalpm.a | grep -E "\.text.* alpm_version") ]] ; then
-    # Addition of -ffat-lto-objects to LTOFLAGS.(prevent static lib mangling)
-    sed -r "/(export LDFLAGS=.*)/s/(.+)/export LTOFLAGS+=' -fuse-linker-plugin -ffat-lto-objects'\n\1/" PKGBUILD -i
-    echo "Building pacman-static"
-    # The OpenSSL version used to be forced to a newer release than 'pacman-static' shipped
-    # with. That is no longer done because 'pacman-static' now tracks a newer OpenSSL than
-    # the override did. Overriding only the version left the recorded checksum pointing at
-    # a different release, which failed the validity check.
-    #for i in $( . PKGBUILD; echo "${validpgpkeys[@]}" ); do gpg --receive "$i"; gpg -a --export "$i" > "keys/pgp/$i.asc" ; done
-    makepkg -si --noconfirm --skippgpcheck
-  else
-    echo "Using the installed pacman-static"
-  fi
-
-  TARGETS=$(rustup target list | grep "$ARCH"-); : "${TARGET:=$(echo "$TARGETS" | grep musl | head -n1 | cut -d' ' -f1)}" "${TARGET:=$(echo "$TARGETS" | grep -v musl | head -n1 | cut -d' ' -f1)}"
   : "${TARGET:=$(rustc -vV | sed -n 's/^host: //p')}"
   echo $TARGET
 
