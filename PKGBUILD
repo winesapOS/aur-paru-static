@@ -2,89 +2,35 @@
 # Maintainer: Masato TOYOSHIMA <phoepsilonix@gmail.com>
 # Contributor: Morgan <morganamilo@archlinux.org>
 
-_ver_pacman_static=7.1.0.r9.g54d9411-15
-_unistring_ver=1.4.2
-# 'attr' and 'acl' are held back because both use the Linux 6.13 'struct xattr_args' UAPI
-# for the 'setxattrat' and 'getxattrat' syscalls in their shared libmisc/xattrat.c. The
-# 'kernel-headers-musl' package is still on 6.12, so attr 2.6.0 and acl 2.4.0 both fail to
-# compile with "storage size of 'uargs' isn't known".
-_attr_ver=2.5.2
-_acl_ver=2.3.2
-_lz4_ver=1.10.0
-_libxml2_ver=2.15.3
-_libidn2_ver=2.3.8
-_brotli_ver=1.2.0
-_libssh2_ver=1.11.1
-_e2fsprogs_ver=1.47.4
-_nghttp3_ver=1.18.0
-_libpsl_ver=0.23.1
-_curl_ver=8.21.0
-#_krb5_ver=1.21.3
-#_readline_ver=8.2
-#_libedit_ver=20250104-3.1
+#_ver_pacman_static=7.1.0.r9.g54d9411-18
 
-_commit=9ac3578807a87858651e81a02586ceb947686e7c
+_commit=0d8442e66226892111b84f1a2d783573d9693e10
 
 pkgname=paru-static
 _pkgname=paru
-pkgver=2.2.0
-pkgrel=8
+pkgver=2.2.1
+pkgrel=3
 pkgdesc='Feature packed AUR helper'
 url='https://github.com/Morganamilo/paru'
-source=(git+https://github.com/Morganamilo/paru.git?commit=$_commit
-        # Static Library
-        https://curl.haxx.se/download/curl-${_curl_ver}.tar.gz
-        https://ftp.gnu.org/gnu/libunistring/libunistring-${_unistring_ver}.tar.gz
-        https://download-mirror.savannah.gnu.org/releases/acl/acl-${_acl_ver}.tar.gz
-        https://download.savannah.gnu.org/releases/attr/attr-${_attr_ver}.tar.gz
-	# The remote hash was not reproducible due to Savannah including its version on the patch page.
-	# Prefer a local file instead.
-	#attr.patch::https://cgit.git.savannah.gnu.org/cgit/attr.git/patch/?id=8a80d895dfd779373363c3a4b62ecce5a549efb2
-        attr.patch
-        lz4-${_lz4_ver}.tar.gz::https://github.com/lz4/lz4/archive/refs/tags/v${_lz4_ver}.tar.gz
-        https://gitlab.gnome.org/GNOME/libxml2/-/archive/v${_libxml2_ver}/libxml2-v${_libxml2_ver}.tar.gz
-        https://ftp.gnu.org/gnu/libidn/libidn2-${_libidn2_ver}.tar.gz
-        brotli-${_brotli_ver}.tar.gz::https://github.com/google/brotli/archive/refs/tags/v${_brotli_ver}.tar.gz
-        https://libssh2.org/download/libssh2-${_libssh2_ver}.tar.gz
-        e2fsprogs-${_e2fsprogs_ver}.tar.gz::https://github.com/tytso/e2fsprogs/archive/refs/tags/v${_e2fsprogs_ver}.tar.gz
-        nghttp3-${_nghttp3_ver}.tar.gz::https://github.com/ngtcp2/nghttp3/releases/download/v${_nghttp3_ver}/nghttp3-${_nghttp3_ver}.tar.gz
-        libpsl-${_libpsl_ver}.tar.gz::https://github.com/rockdaboot/libpsl/archive/refs/tags/${_libpsl_ver}.tar.gz
-        #https://ftp.gnu.org/gnu/readline/readline-${_readline_ver}.tar.gz
-        #https://thrysoee.dk/editline/libedit-${_libedit_ver}.tar.gz
-        #https://web.mit.edu/kerberos/dist/krb5/${_krb5_ver%\.[0-9]*}/krb5-${_krb5_ver}.tar.gz
-        #krb5.patch
-        # Kept as a local file instead of being downloaded from the pull request. GitHub
-        # regenerates that patch whenever the branch is pushed to, which changes its
-        # checksum and breaks the build.
-        1500.patch
+source=(git+https://github.com/Morganamilo/paru.git#commit=$_commit
+        # Pacman Static
+        #git+https://aur.archlinux.org/pacman-static.git
 )
 arch=('i686' 'pentium4' 'x86_64' 'arm' 'armv7h' 'armv6h' 'aarch64' 'riscv64')
 license=('GPL-3.0-or-later')
-makedepends=('rustup' 'musl' 'meson' 'kernel-headers-musl' 'lld' 'binutils' 'git' 'cmake' 'publicsuffix-list' 'gtk-doc' 'libxslt' 'pacman-static')
-depends=()
+makedepends=('rustup' 'musl' 'kernel-headers-musl' 'lld' 'git' 'pacman-static>=7.1')
+#depends=('git>=2.40' 'pacman>=7.1' 'libalpm.so' 'libssl.so' 'libcrypto.so')
 #conflicts=('paru')
 #replaces=('paru')
 optdepends=('bat: colored pkgbuild printing' 'devtools: build in chroot and downloading pkgbuilds')
-sha256sums=('SKIP'
-            'd9b327997999045a24cda50f3983e69e51c516bd8be6ef9842fc7f99135e33bb'
-            'e82664b170064e62331962126b259d452d53b227bb4a93ab20040d846fec01d8'
-            '5f2bdbad629707aa7d85c623f994aa8a1d2dec55a73de5205bac0bf6058a2f7c'
-            '39bf67452fa41d0948c2197601053f48b3d78a029389734332a6309a680c6c87'
-            '1a863fca149154255f7b2d76e9ea1f0eb7b7f932ded5827384510fcae08a8536'
-            '537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b'
-            '0da50c1415f4ec0364569d2119b1436ba837b31df44af28569d234272c23cf1f'
-            'f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a'
-            '816c96e8e8f193b40151dad7e8ff37b1221d019dbcb9c35cd3fadbfe6477dfec'
-            'd9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7'
-            '9f82eaa7002673291629077b80ee005cadfcd49854907a22007fed70b0ef596e'
-            '2812e9c06583fa24c8dc46bdb5291310a69196352ceaca8fbe98106ff36ae7d8'
-            'b7f983566a9b268b06796068c3147ff2fed3f71c106a5fe0b314e060ce9b9c70'
-            '61936da5e20bdae2578c739c53d836cfd733cac1879ce1fa1feaba01fcf75a9d')
+sha256sums=('88826fffba2181531e52b19fc3bff8b6a32b62f4d0262e571007758fe372103b')
+#options=('!lto')
 #options=('lto')
 
 # Use musl toolchain
+export LOCAL_CC=$CC
 export CC=musl-gcc
-export CXX=musl-g++  # For libs with C++ code (e.g., libxml2, krb5)
+#export CXX=musl-g++  # For libs with C++ code (e.g., libxml2, krb5)
 export LDFLAGS="-static $LDFLAGS"
 
 # to enable func64 interface in musl for 64-bit file system functions
@@ -95,22 +41,29 @@ export CPPFLAGS+=' -D_LARGEFILE64_SOURCE'
 if [[ $CARCH = i686 || $CARCH = pentium4 || $CARCH = i486 ]]; then
   # silly build systems have configure checks or buildtime programs that don't CFLAGS but do do CC
   export CC="musl-gcc -fno-stack-protector"
-  export CXX="musl-gcc -fno-stack-protector"
   export CFLAGS="${CFLAGS/-fstack-protector-strong/}"
-  export CXXFLAGS="${CXXFLAGS/-fstack-protector-strong/}"
+fi
+
+# GCC 16 added -latomic_asneeded which musl-gcc's search path doesn't cover
+GCC_MAJOR=$(gcc -dumpversion | cut -d. -f1)
+if test "${GCC_MAJOR}" -ge 16; then
+    export CC+=' -fno-link-libatomic'
+    export CFLAGS+=' -fno-link-libatomic'
 fi
 
 # musl build for openssl-sys
 export PKG_CONFIG_ALLOW_CROSS=1
+
 export RUSTUP_TOOLCHAIN=stable
-unset RUSTC
-unset AR
-unset NM
-unset OBJCOPY
-unset OBJDUMP
-unset READELF
-unset STRIP
-unset RANLIB
+unset RUSTFLAGS
+#unset RUSTC
+#unset AR
+#unset NM
+#unset OBJCOPY
+#unset OBJDUMP
+#unset READELF
+#unset STRIP
+#unset RANLIB
 
 case "$CARCH" in
   "armv6h")
@@ -137,55 +90,34 @@ set_env_var() {
   export PATH="$TMPDIR"/usr/bin:"$PATH"
   export CPPFLAGS="$CPPFLAGS -I"$TMPDIR"/usr/include -I/usr/lib/pacman/include"
   export LDFLAGS="$LDFLAGS -L"$TMPDIR"/usr/lib -L/usr/lib/pacman/lib"
-  export LD=ld.lld
+  #export LD=ld.lld
 }
 checkver() {
   test "$(echo "$@" | tr " " "\n" | sort -Vr | head -n 1)" == "$1";
 }
 
+pkgver() {
+  cd "$srcdir/$_pkgname"
+  git describe --long --tags --abbrev=7 | sed 's/^v//; s/-[0-9].*//'
+}
 prepare() {
   cd "$srcdir/$_pkgname"
 
-  # Ensure we are on the correct commit (cached repos may drift to HEAD).
-  if [ "$(git rev-parse HEAD)" != "$_commit" ]; then
-    git fetch origin $_commit && git reset --hard FETCH_HEAD
-  fi
-
+  sed -e "/^homepage/d" -i Cargo.toml
   # 環境変数 (pkg-configが./tmpを検索)
   TMPDIR=${srcdir}/tmp
   # 一時ディレクトリ作成
   mkdir -p "$TMPDIR"/usr/lib "$TMPDIR"/usr/include "$TMPDIR"/usr/bin
 
-  rustup update stable
+  rustup update $RUSTUP_TOOLCHAIN
   TARGETS=$(rustup target list | grep "$ARCH"-); : "${TARGET:=$(echo "$TARGETS" | grep musl | head -n1 | cut -d' ' -f1)}" "${TARGET:=$(echo "$TARGETS" | grep -v musl | head -n1 | cut -d' ' -f1)}"
   : "${TARGET:=$(rustc -vV | sed -n 's/^host: //p')}"
   echo $TARGET
   rustup target add $TARGET
  
-  # Apply 1500.patch for edition migration (2021→2024), unsafe block fixes, and raur update
-  patch -p1 -i ${srcdir}/1500.patch
-  # Bump version and add aur-depends git dependency (avoids rust_2024_edition.patch conflicts)
-  sed -i 's/^version = "2.1.0"/version = "2.2.0"/' Cargo.toml
-  printf '%s\n' 'aur-depends = { git = "https://github.com/Morganamilo/aur-depends.git", rev = "7e7a79ebc4696b6678c410f5a0a7ecb48aa8830b" }' >> Cargo.toml
-  cargo update
-  cargo fetch --target $TARGET
-
-  #depends library
-  #attr patch
-  # Adds the missing <libgen.h> include for basename(3), which musl needs. This is upstream
-  # in attr 2.6.0, so it can be dropped once _attr_ver moves to 2.6.0 or newer.
-  cd ${srcdir}/attr-${_attr_ver}
-  patch -p1 -i ${srcdir}/attr.patch
-  cd ../..
-
-  #krb5 patch
-  #cd ${srcdir}/krb5-${_krb5_ver}/src
-  # FS#25384
-  #sed -i "/KRB5ROOT=/s/\/local//" util/ac_check_krb5.m4
-  #patch -p1 -i ${srcdir}/krb5.patch
-  #cd $TMPDIR/usr/include
-  #cd $CURDIR
-
+  #cargo update
+  #cargo update paru
+  cargo fetch --locked --target $TARGET
 }
 
 # 各ライブラリのビルド関数
@@ -206,6 +138,7 @@ build_lib() {
   CFLAGS_=$CFLAGS
   CXXFLAGS_=$CXXFLAGS
   LDFLAGS_=$LDFLAGS
+  CC_=$CC
 
   CURDIR=$PWD
   cd ${srcdir}/$dir
@@ -216,7 +149,11 @@ build_lib() {
     autoreconf -vfi
   fi
 
-  if [[ $name == "krb5" ]]; then
+  #if [[ "$name" == "attr" || "$name" == "acl" ]]; then
+#	CC=$LOCAL_CC
+ # fi
+
+  if [[ "$name" == "krb5" ]]; then
   # Step 1: Build dynamic (default) first
     CFLAGS_="$CFLAGS"
     export CFLAGS+=" -fPIC -fno-strict-aliasing -fstack-protector-all -std=gnu17"
@@ -254,11 +191,13 @@ build_lib() {
   LDFLAGS=$LDFLAGS_
   CFLAGS=$CFLAGS_
   CXXFLAGS=$CXXFLAGS_
+  CC=$CC_
 
   cd $CURDIR
 }
 
 build () {
+  TARGETS=$(rustup target list | grep "$ARCH"-); : "${TARGET:=$(echo "$TARGETS" | grep musl | head -n1 | cut -d' ' -f1)}" "${TARGET:=$(echo "$TARGETS" | grep -v musl | head -n1 | cut -d' ' -f1)}"
   : "${TARGET:=$(rustc -vV | sed -n 's/^host: //p')}"
   echo $TARGET
 
@@ -287,78 +226,7 @@ build () {
         export LTOFLAGS
 		;;
   esac
-  echo $LTOFLAGS
-
-  # ビルド順: 独立したものから
-  # readline
-  #CFLAGS_="$CFLAGS"
-  #export CFLAGS+=" -fPIC -fno-strict-aliasing -fstack-protector-all -std=gnu17"
-  #build_lib "readline" "readline-8.2"
-  #CFLAGS="$CFLAGS_"
-  # libedit
-  # krb5
-  #build_lib "krb5" "krb5-${_krb5_ver}/src" "--disable-threaded-resolver --disable-pkinit --without-system-verto"
-
-  # curl
-  # disable gssapi and krb5(kerberos-auth)
-  # Building the krb5 static library involves numerous dependencies (libedit, readline, etc.).
-  # As these were deemed unnecessary for paru, krb5 and gssapi are disabled.
-  cd "${srcdir}"/curl-${_curl_ver}
-  if [ -f $TMPDIR/usr/lib/libcurl.a ];then
-	  echo "skip curl"
-  else
-    LIBS="$(pkg-config --static --libs-only-l openssl)" \
-    ./configure --prefix="$TMPDIR"/usr \
-                --disable-shared \
-                --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt \
-                --disable-{dict,gopher,imap,ldap,ldaps,manual,pop3,rtsp,smb,smtp,telnet,tftp} \
-                --without-{brotli,gssapi,libidn2,librtmp,libssh2,libpsl} \
-                --disable-libcurl-option \
-                --with-openssl \
-                --disable-kerberos-auth
-    make -C lib
-    make install-pkgconfigDATA
-    make -C lib install
-    make -C include install
-  fi
-
-  # libunistring (idn2依存)
-  build_lib "libunistring" "libunistring-${_unistring_ver}"
-
-  # attr
-  build_lib "attr" "attr-${_attr_ver}"  # 最新確認: 2.6.0 or update
-
-  # acl
-  build_lib "acl" "acl-${_acl_ver}"  # 最新確認: 2.4.0 or update
-
-  # lz4
-  build_lib "lz4" "lz4-${_lz4_ver}" "BUILD_STATIC=yes BUILD_SHARED=no"  # make
-
-  # libxml2
-  build_lib "libxml2" "libxml2-v${_libxml2_ver}" "--without-python"  # without python
-
-  # libidn2 (unistring依存)
-  build_lib "libidn2" "libidn2-${_libidn2_ver}" "--with-libunistring-prefix="$TMPDIR"/usr"
-
-  # brotli
-  build_lib "brotli" "brotli-${_brotli_ver}" "-DBUILD_SHARED_LIBS=OFF"  # cmake
-
-  # e2fsprogs (libcom_errを含む)
-  build_lib "e2fsprogs" "e2fsprogs-${_e2fsprogs_ver}" "--enable-elf-shlibs=no --disable-fuse2fs"  # static #no needed fuse3 for paru
-
-  # libssh2
-  ## Disable examples to avoid unnecessary dependencies.
-  build_lib "libssh2" "libssh2-${_libssh2_ver}" "--with-crypto=openssl --disable-examples-build" #configure
-  
-  # nghttp3
-  #build_lib "nghttp3" "nghttp3-${_nghttp3_ver}" "-DENABLE_LIB_ONLY=ON -DENABLE_STATIC_LIB=ON -DENABLE_SHARED_LIB=OFF" #cmake
-  build_lib "nghttp3" "nghttp3-${_nghttp3_ver}" "--enable-lib-only" #configure
-  
-  # libpsl (idn2依存)
-  build_lib "libpsl" "libpsl-${_libpsl_ver}" "--with-libidn2="$TMPDIR"/usr \
-	  --disable-dependency-tracking \
-	  --with-psl-file=/usr/share/publicsuffix/effective_tld_names.dat \
-	  --with-psl-testfile=/usr/share/publicsuffix/test_psl.txt"
+  echo "LTOFLAGS:" $LTOFLAGS
 
   # paru
   cd "$srcdir/$_pkgname"
@@ -387,24 +255,26 @@ build () {
   if [[ $CARCH == aarch64 ]]; then
     _features+="generate,"
   fi
+  
+  #RUSTFLAGS+=" -C linker=musl-gcc -Clink-arg=-static-pie -Clink-arg=-fuse-ld=lld -C link-arg=-L/usr/lib/musl/lib"
+  #RUSTFLAGS+=" -C link-arg=-Wl,-z,relro,-z,now"
 
-  # If LD is set to mold, gold, or ld, an error will occur.
-  # It is best to use gcc (cc) or no linker specification.
-  RUSTFLAGS+=" -Clinker=gcc -Clink-arg=-fuse-ld=lld -Clink-arg=--verbose"
+  # Linker rust-lld
+  # PIE
+  RUSTFLAGS+=" -C linker=rust-lld -C link-arg=-L/usr/lib/musl/lib -Clink-arg=--no-dynamic-linker -C link-arg=-pie"
+  # non PIE
+  #RUSTFLAGS+=" -C linker=rust-lld -C link-arg=-L/usr/lib/musl/lib -Clink-arg=--no-dynamic-linker -C link-arg=-static"
+  RUSTFLAGS+=" -C link-arg=-z -Clink-arg=relro -Clink-arg=-z -Clink-arg=now"
 
-  # Workaround using the correct musl path for math functions.
-  if [[ $TARGET =~ musl ]]; then
-    RUSTFLAGS+=" -Clink-arg=-L/usr/lib/musl/lib"
-  fi
   if [[ $CARCH == x86_64 ]]; then
-    #PIE
-    export RUSTFLAGS+=" -C link-self-contained=on -C strip=symbols -C no-redzone=y -C overflow-checks=y -C opt-level=z -C control-flow-guard=y -C link-arg=-Wp,-D_FORTIFY_SOURCE=2 -C link-arg=-U_FORTIFY_SOURCE -C link-arg=-D_FORTIFY_SOURCE=2 -C link-arg=-fPIE -C link-arg=-fpie -C link-arg=-Wl,-z,relro,-z,now"
-    # non PIE
-    #export RUSTFLAGS+=" -C link-self-contained=on -C strip=symbols -C no-redzone=y -C overflow-checks=y -C opt-level=z -C control-flow-guard=y -C link-arg=-Wp,-D_FORTIFY_SOURCE=2 -C link-arg=-U_FORTIFY_SOURCE -C link-arg=-D_FORTIFY_SOURCE=2 -C link-arg=-Wl,-z,relro,-z,now"
+    RUSTFLAGS+=" -C link-self-contained=on -C strip=symbols -C no-redzone=y -C overflow-checks=y -C opt-level=z -C control-flow-guard=y"
   fi
 
-  # paruビルド
-  export LTOFLAGS="$LTOFLAGS_"
+  # Build paru
+  #export LTOFLAGS="$LTOFLAGS_"
+  #RUSTFLAGS=$(echo $RUSTFLAGS|sed "s/-Wl,//g")
+  echo $RUSTFLAGS
+  export RUSTFLAGS
   cargo build --frozen --features "${_features:-}" --release --target-dir target --target $TARGET
   #./scripts/mkmo locale/
 }
